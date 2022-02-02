@@ -204,17 +204,21 @@ class Abills implements ShouldQueue {
                     'login', $client['login']
                 );
                 if ($foundClient->isEmpty()) {
-                    $clientRepository->create(
-                        [
-                            'user_id'        => $this->user->id,
-                            'login'          => $client['login'],
-                            'phone'          => $client['phone'],
-                            'registration'   => $client['registration'],
-                            'api_gid'        => $client['gid'],
-                            'api_uid'        => $client['uid'],
-                            'api_belong_uid' => $this->user->api_uid,
-                        ]
+                    $foundClient = $clientRepository->findByAttribute(
+                        'api_uid', $client['uid']
                     );
+                    if ($foundClient->isNotEmpty() && $foundClient->first()->login !== $client['login']) {
+                        $clientRepository->update(['api_uid' => NULL], $foundClient->first()->id);
+                    }
+                    $clientRepository->create([
+                        'user_id' => $this->user->id,
+                        'login' => $client['login'],
+                        'phone' => $client['phone'],
+                        'registration' => $client['registration'],
+                        'api_gid' => $client['gid'],
+                        'api_uid' => $client['uid'],
+                        'api_belong_uid' => $this->user->api_uid
+                    ]);
                 } else {
                     $data = [
                         'api_gid' => $client['gid'],
@@ -255,6 +259,12 @@ class Abills implements ShouldQueue {
                     'login', $client['login']
                 );
                 if ($foundClient->isEmpty()) {
+                    $foundClient = $clientRepository->findByAttribute(
+                        'api_uid', $client['uid']
+                    );
+                    if ($foundClient->isNotEmpty() && $foundClient->first()->login !== $client['login']) {
+                        $clientRepository->update(['api_uid' => NULL], $foundClient->first()->id);
+                    }
                     $clientRepository->create(
                         [
                             'user_id'      => $this->user->id,

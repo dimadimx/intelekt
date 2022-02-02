@@ -31,9 +31,7 @@ class Client extends Model
     const UPDATED_AT = 'updated_at';
 
 
-    protected $dates = ['deleted_at'];
-
-
+    protected $dates = ['deleted_at', 'registration'];
 
     public $fillable = [
         'user_id',

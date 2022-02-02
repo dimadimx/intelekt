@@ -38,7 +38,7 @@ class JobDataTable extends DataTable
         $query = $model->newQuery();
 
         $query->whereInput(Auth::user()->id);
-
+        $query->orderBy('id', 'desc');
         return $query;
     }
 
@@ -51,6 +51,12 @@ class JobDataTable extends DataTable
     {
         return $this->builder()
             ->columns($this->getColumns())
+            ->columnDefs([
+                [
+                    'targets' => 0,
+                    'type' => 'num',
+                ]
+            ])
             ->minifiedAjax()
             ->parameters([
                 'dom'       => 'Bfrtip',
@@ -84,6 +90,8 @@ class JobDataTable extends DataTable
     protected function getColumns()
     {
         return [
+            'id',
+            'type',
             'job_id',
             'queue',
             'progress_now',
