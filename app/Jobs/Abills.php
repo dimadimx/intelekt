@@ -217,7 +217,7 @@ class Abills implements ShouldQueue {
                         'user_id' => $this->user->id,
                         'login' => $client['login'],
                         'phone' => $client['phone'],
-                        'registration' => $client['registration'],
+                        'registration' => strtotime($client['registration']),
                         'api_gid' => $client['gid'],
                         'api_uid' => $client['uid'],
                         'api_belong_uid' => $this->user->api_uid
@@ -226,6 +226,7 @@ class Abills implements ShouldQueue {
                     $data = [
                         'api_gid' => $client['gid'],
                         'warning' => NULL,
+                        'phone' => $client['phone'],
                         'registration' => strtotime($client['registration']),
                     ];
                     if ($foundClient->first()->api_belong_uid
