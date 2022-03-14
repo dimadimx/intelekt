@@ -281,6 +281,7 @@ class Abills implements ShouldQueue {
                 } else {
                     $data = [
                         'api_gid' => $client['gid'],
+                        'phone' => $client['phone'],
                         'warning' => 0,
                         'registration' => strtotime($client['registration'])
                     ];

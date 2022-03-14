@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\DataTables\ClientDataTable;
-use App\Http\Requests;
 use App\Http\Requests\CreateClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Jobs\Abills;
+use App\Jobs\ExportContactClients;
 use App\Jobs\Telegram;
 use App\Repositories\ClientRepository;
 use Flash;
-use App\Http\Controllers\AppBaseController;
 use Illuminate\Support\Facades\Auth;
-use Imtigger\LaravelJobStatus\JobStatus;
 use Response;
 
 class ClientController extends AppBaseController
@@ -184,5 +182,15 @@ class ClientController extends AppBaseController
 
         sleep(1);
         return redirect(route('clients.index'));
+    }
+
+    /**
+     * sync clients in storage.
+     *
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
+     */
+    public function export()
+    {
+        return ExportContactClients::dispatchNow(Auth::user());
     }
 }
