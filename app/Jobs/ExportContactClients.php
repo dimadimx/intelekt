@@ -51,6 +51,7 @@ class ExportContactClients implements ShouldQueue {
      */
     public function handle(ClientRepository $clientRepository) {
         $f = fopen('php://memory', 'w');
+        $phones = [];
         $clients = $clientRepository->findAllByAttributes(['user_id' => $this->user->id]);
         foreach ($clients as $client) {
             if (empty($client->phone)) {
@@ -58,13 +59,21 @@ class ExportContactClients implements ShouldQueue {
             }
             $vcard = new VCard();
             // add personal data
-            $vcard->addName("Intelekt", $client->login);
+            $vcard->addName("Intelekt", str_replace('_', '*', $client->login));
             $vcard->addCompany('Intelekt');
+            $hasPhone = false;
             foreach (explode(';', $client->phone) as $phone) {
+                if (in_array($phone, $phones)) {
+                    continue;
+                }
+                $hasPhone = true;
                 $vcard->addPhoneNumber('+'.$phone, 'WORK');
+                $phones[] = $phone;
             }
             $vcard->addLabel('Intelekt');
-            fputs($f, $vcard->getOutput());
+            if ($hasPhone) {
+                fputs($f, $vcard->getOutput());
+            }
         }
 
         $filename = "Clients-" . date('Y-m-d') . ".vcf";

@@ -103,6 +103,7 @@ class Abills implements ShouldQueue {
             Log::info('end updateGroupClients & updateBelongsClients');
             $this->updateBelongsClients($clientRepository);
             Log::info('end updateBelongsClients');
+            $this->syncOldClients($clientRepository);
             $this->setOutput(['total' => $this->progressNow, 'title' => 'Clients']);
         }
     }
@@ -115,7 +116,7 @@ class Abills implements ShouldQueue {
         $clients = $clientRepository->findAllByAttributes(['user_id' => $this->user->id]);
         $this->setOutput(['title' => 'Clients Sessions']);
         $this->setProgressMax($clients->count());
-        foreach ($clients as $key => $client) {
+        foreach ($clients as $client) {
             $clientSessions = $this->getSessionsClientByPeriod($client);
 
             $data = [
@@ -219,16 +220,23 @@ class Abills implements ShouldQueue {
                         'phone' => $client['phone'],
                         'registration' => strtotime($client['registration']),
                         'api_gid' => $client['gid'],
+                        'warning' => 0,
                         'api_uid' => $client['uid'],
                         'api_belong_uid' => $this->user->api_uid
                     ]);
                 } else {
-                    $data = [
-                        'api_gid' => $client['gid'],
-                        'warning' => NULL,
-                        'phone' => $client['phone'],
-                        'registration' => strtotime($client['registration']),
-                    ];
+                    $data = ['warning' => 0];
+                    foreach (['gid', 'phone', 'registration'] as $value) {
+                        if (!isset($client[$value])) {
+                            continue;
+                        }
+                        if ($value == 'registration') {
+                            $data[$value] = strtotime($client[$value]);
+                        } else {
+                            $data[$value] = $client[$value];
+                        }
+                    }
+
                     if ($foundClient->first()->api_belong_uid
                         != $this->user->api_uid and $client['gid']
                         != $this->user->api_gid
@@ -277,15 +285,21 @@ class Abills implements ShouldQueue {
                             'registration' => strtotime($client['registration']),
                             'api_gid'      => $client['gid'],
                             'api_uid'      => $client['uid'],
+                            'warning'      => 0,
                         ]
                     );
                 } else {
-                    $data = [
-                        'api_gid' => $client['gid'],
-                        'phone' => $client['phone'],
-                        'warning' => 0,
-                        'registration' => strtotime($client['registration'])
-                    ];
+                    $data = ['warning' => 0];
+                    foreach (['gid', 'phone', 'registration'] as $value) {
+                        if (!isset($client[$value])) {
+                            continue;
+                        }
+                        if ($value == 'registration') {
+                            $data[$value] = strtotime($client[$value]);
+                        } else {
+                            $data[$value] = $client[$value];
+                        }
+                    }
                     if ($client['gid'] != $this->user->api_gid) {
                         $data['warning'] = 1;
                     }
@@ -293,6 +307,25 @@ class Abills implements ShouldQueue {
                 }
                 $this->incrementProgress();
             }
+        }
+    }
+
+    /**
+     * @param \App\Repositories\ClientRepository $clientRepository
+     */
+    public function syncOldClients(ClientRepository $clientRepository) {
+        $warningClients = $clientRepository->findAllByAttributes(['warning' => 1]);
+        $this->setProgressMax($warningClients->count());
+        /** @var Client $warningClient */
+        foreach ($warningClients as $warningClient) {
+            $apiClient = $this->getClient($warningClient->api_uid);
+            if (!isset($apiClient['ERROR'])) {
+                $this->incrementProgress();
+               continue;
+            }
+            $warningClient->delete();
+
+            $this->incrementProgress();
         }
     }
 

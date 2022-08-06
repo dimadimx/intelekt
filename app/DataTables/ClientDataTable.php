@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use App\Models\Client;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Services\DataTable;
 use Yajra\DataTables\EloquentDataTable;
@@ -17,6 +18,19 @@ class ClientDataTable extends DataTable
      */
     public function dataTable($query)
     {
+        $withTrashed = 0;
+        try {
+            $withTrashed = Arr::get(Arr::last($this->request()->get('columns')), 'search.value');
+        } catch (\Exception $e) {
+        }
+
+        if ($withTrashed) {
+            $query->withTrashed();
+        }
+        if ($withTrashed == 2) {
+            $query->whereNotNull('deleted_at');
+        }
+
         $dataTable = new EloquentDataTable($query);
 
         return $dataTable
@@ -76,7 +90,27 @@ class ClientDataTable extends DataTable
                 'initComplete' => 'function () {
                   this.api().columns().every(function () {
                     var column = this;
-                    var input = document.createElement("input");
+                    if ($(column.header()).text() == "Action") {
+                        var input = document.createElement("select");
+
+                        var option = document.createElement("option");
+                        option.value = 0;
+                        option.selected = 1;
+                        option.text = "without Trashed";
+                        input.appendChild(option);
+
+                        option = document.createElement("option");
+                        option.value = 1;
+                        option.text = "with Trashed";
+                        input.appendChild(option);
+
+                        option = document.createElement("option");
+                        option.value = 2;
+                        option.text = "only Trashed";
+                        input.appendChild(option);
+                    } else {
+                        var input = document.createElement("input");
+                    }
                     $(input).
                       appendTo($(column.footer()).empty()).
                       on(\'change\', function () {
