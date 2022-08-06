@@ -59,7 +59,7 @@ class ExportContactClients implements ShouldQueue {
             }
             $vcard = new VCard();
             // add personal data
-            $vcard->addName("Intelekt", str_replace('_', '*', $client->login));
+            $vcard->addName("Intelekt", $client->login);
             $vcard->addCompany('Intelekt');
             $hasPhone = false;
             foreach (explode(';', $client->phone) as $phone) {
