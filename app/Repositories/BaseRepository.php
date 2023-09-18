@@ -147,9 +147,13 @@ abstract class BaseRepository
      *
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection|Model|null
      */
-    public function find($id, $columns = ['*'])
+    public function find($id, $columns = ['*'], $withTrashed = false)
     {
         $query = $this->model->newQuery();
+
+        if ($withTrashed) {
+            $query->withTrashed();
+        }
 
         return $query->find($id, $columns);
     }
@@ -163,10 +167,15 @@ abstract class BaseRepository
      *
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection|Model|null
      */
-    public function findByAttribute($name, $value, $columns = ['*'])
+    public function findByAttribute($name, $value, $columns = ['*'], $withTrashed = false)
     {
         $query = $this->model->newQuery();
         $query->where($name, $value);
+
+        if ($withTrashed) {
+            $query->withTrashed();
+        }
+
         return $query->get($columns);
     }
 
@@ -178,7 +187,7 @@ abstract class BaseRepository
      *
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection|Model|null
      */
-    public function findAllByAttributes($attributes, $columns = ['*'])
+    public function findAllByAttributes($attributes, $columns = ['*'], $withTrashed = false)
     {
         $query = $this->model->newQuery();
         foreach ($attributes as $key => $value) {
@@ -188,6 +197,10 @@ abstract class BaseRepository
             } else {
                 $query->where($key, $value);
             }
+        }
+
+        if ($withTrashed) {
+            $query->withTrashed();
         }
 
         return $query->get($columns);
@@ -201,10 +214,12 @@ abstract class BaseRepository
      *
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection|Model
      */
-    public function update($input, $id)
+    public function update($input, $id, $withTrashed = false)
     {
         $query = $this->model->newQuery();
-
+        if ($withTrashed) {
+            $query->withTrashed();
+        }
         $model = $query->findOrFail($id);
 
         $model->fill($input);
@@ -222,12 +237,16 @@ abstract class BaseRepository
      *
      * @return int
      */
-    public function updateAllByAttributes($input, $attributes)
+    public function updateAllByAttributes($input, $attributes, $withTrashed = false)
     {
         $query = $this->model->newQuery();
 
         foreach ($attributes as $key => $value) {
             $query->where($key, $value);
+        }
+
+        if ($withTrashed) {
+            $query->withTrashed();
         }
 
         return $query->update($input);
@@ -240,12 +259,17 @@ abstract class BaseRepository
      *
      * @return bool|mixed|null
      */
-    public function delete($id)
+    public function delete($id, $force = false)
     {
         $query = $this->model->newQuery();
+        if ($force) {
+            $query->withTrashed();
+        }
 
         $model = $query->findOrFail($id);
-
+        if ($force) {
+            return $model->forceDelete();
+        }
         return $model->delete();
     }
 }

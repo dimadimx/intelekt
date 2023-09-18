@@ -200,18 +200,19 @@ class Abills implements ShouldQueue {
 
         if ( ! empty($clients['DATA_1'])) {
             $clientRepository->updateAllByAttributes(
-                ['warning' => 1], ['api_belong_uid' => $this->user->api_uid]
+                ['warning' => 1], ['api_belong_uid' => $this->user->api_uid], true
             );
             $this->setProgressMax($this->progressMax + count($clients['DATA_1']));
             foreach ($clients['DATA_1'] as $key => $client) {
                 $foundClient = $clientRepository->findByAttribute(
-                    'login', $client['login']
+                    'login', $client['login'], ['*'], true
                 );
                 if ($foundClient->isEmpty()) {
                     $foundClient = $clientRepository->findByAttribute(
-                        'api_uid', $client['uid']
+                        'api_uid', $client['uid'], ['*'], true
                     );
                     if ($foundClient->isNotEmpty() && $foundClient->first()->login !== $client['login']) {
+                        $foundClient->first()->restore();
                         $clientRepository->update(['api_uid' => NULL], $foundClient->first()->id);
                     }
                     $clientRepository->create([
@@ -225,6 +226,7 @@ class Abills implements ShouldQueue {
                         'api_belong_uid' => $this->user->api_uid
                     ]);
                 } else {
+                    $foundClient->first()->restore();
                     $data = ['warning' => 0];
                     foreach (['gid', 'phone', 'registration'] as $value) {
                         if (!isset($client[$value])) {
@@ -236,13 +238,12 @@ class Abills implements ShouldQueue {
                             $data[$value] = $client[$value];
                         }
                     }
-
-                    if ($foundClient->first()->api_belong_uid
-                        != $this->user->api_uid and $client['gid']
-                        != $this->user->api_gid
-                    ) {
-                        $data['warning']        = 1;
-                        $data['api_belong_uid'] = NULL;
+                    if ($client['gid'] != $this->user->api_gid) {
+                        $data['api_belong_uid'] = $this->user->api_uid;
+                        if (isset($client['_who_serves']) && $client['_who_serves'] != $this->user->name) {
+                            $data['warning']        = 1;
+                            $data['api_belong_uid'] = NULL;
+                        }
                     }
                     $clientRepository->update($data, $foundClient->first()->id);
                 }
@@ -263,18 +264,19 @@ class Abills implements ShouldQueue {
 
         if ( ! empty($clients['DATA_1'])) {
             $clientRepository->updateAllByAttributes(
-                ['warning' => 1], ['api_gid' => $this->user->api_gid]
+                ['warning' => 1], ['api_gid' => $this->user->api_gid], true
             );
             $this->setProgressMax(count($clients['DATA_1']));
             foreach ($clients['DATA_1'] as $key => $client) {
                 $foundClient = $clientRepository->findByAttribute(
-                    'login', $client['login']
+                    'login', $client['login'], ['*'], true
                 );
                 if ($foundClient->isEmpty()) {
                     $foundClient = $clientRepository->findByAttribute(
-                        'api_uid', $client['uid']
+                        'api_uid', $client['uid'], ['*'], true
                     );
                     if ($foundClient->isNotEmpty() && $foundClient->first()->login !== $client['login']) {
+                        $foundClient->first()->restore();
                         $clientRepository->update(['api_uid' => NULL], $foundClient->first()->id);
                     }
                     $clientRepository->create(
@@ -289,6 +291,7 @@ class Abills implements ShouldQueue {
                         ]
                     );
                 } else {
+                    $foundClient->first()->restore();
                     $data = ['warning' => 0];
                     foreach (['gid', 'phone', 'registration'] as $value) {
                         if (!isset($client[$value])) {

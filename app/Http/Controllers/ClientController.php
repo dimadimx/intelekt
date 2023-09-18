@@ -71,7 +71,7 @@ class ClientController extends AppBaseController
      */
     public function show($id)
     {
-        $client = $this->clientRepository->find($id);
+        $client = $this->clientRepository->find($id, ['*'], true);
 
         if (empty($client) or $client->user_id != Auth::user()->id) {
             Flash::error('Client not found');
@@ -91,7 +91,7 @@ class ClientController extends AppBaseController
      */
     public function edit($id)
     {
-        $client = $this->clientRepository->find($id);
+        $client = $this->clientRepository->find($id, ['*'], true);
 
         if (empty($client) or $client->user_id != Auth::user()->id) {
             Flash::error('Client not found');
@@ -112,7 +112,7 @@ class ClientController extends AppBaseController
      */
     public function update($id, UpdateClientRequest $request)
     {
-        $client = $this->clientRepository->find($id);
+        $client = $this->clientRepository->find($id, ['*'], true);
 
         if (empty($client) or $client->user_id != Auth::user()->id) {
             Flash::error('Client not found');
@@ -120,7 +120,7 @@ class ClientController extends AppBaseController
             return redirect(route('clients.index'));
         }
 
-        $client = $this->clientRepository->update($request->all(), $id);
+        $client = $this->clientRepository->update($request->all(), $id, true);
 
         Flash::success('Client updated successfully.');
 
@@ -136,7 +136,7 @@ class ClientController extends AppBaseController
      */
     public function destroy($id)
     {
-        $client = $this->clientRepository->find($id);
+        $client = $this->clientRepository->find($id, ['*'], true);
 
         if (empty($client) or $client->user_id != Auth::user()->id) {
             Flash::error('Client not found');
@@ -144,7 +144,7 @@ class ClientController extends AppBaseController
             return redirect(route('clients.index'));
         }
 
-        $this->clientRepository->delete($id);
+        $this->clientRepository->delete($id, $client->trashed());
 
         Flash::success('Client deleted successfully.');
 
