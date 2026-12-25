@@ -117,7 +117,7 @@ class ClientStatisticDataTable extends DataTable
      *
      * @return string
      */
-    protected function filename()
+    protected function filename(): string
     {
         return 'client_statisticsdatatable_' . time();
     }

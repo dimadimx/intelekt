@@ -191,6 +191,6 @@ class ClientController extends AppBaseController
      */
     public function export()
     {
-        return ExportContactClients::dispatchNow(Auth::user());
+        return ExportContactClients::dispatchSync(Auth::user());
     }
 }

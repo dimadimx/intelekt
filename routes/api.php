@@ -1,23 +1,16 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\HistoryController;
+use Illuminate\Support\Facades\Route;
 
-Route::post('login', 'AuthController@login');
+Route::post('login', [AuthController::class, 'login']);
 
 Route::middleware('auth:api')->group(function () {
-    Route::post('logout', 'AuthController@logout');
-    Route::get('user', 'AuthController@user');
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::get('user', [AuthController::class, 'user']);
 
-    Route::get('histories', 'HistoryController@index');
-    Route::post('histories', 'HistoryController@store');
-    Route::get('histories/{history}/file', 'HistoryController@file')->where('history', '[0-9]+');
+    Route::get('histories', [HistoryController::class, 'index']);
+    Route::post('histories', [HistoryController::class, 'store']);
+    Route::get('histories/{history}/file', [HistoryController::class, 'file'])->where('history', '[0-9]+');
 });
