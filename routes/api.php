@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -13,8 +11,13 @@ use Illuminate\Http\Request;
 |
 */
 
-//Route::middleware('auth:api')->get('/user', function (Request $request) {
-//    return $request->user();
-//});
+Route::post('login', 'AuthController@login');
 
-Route::middleware('auth:api')->get('/user', 'UserController@authRouteAPI');
+Route::middleware('auth:api')->group(function () {
+    Route::post('logout', 'AuthController@logout');
+    Route::get('user', 'AuthController@user');
+
+    Route::get('histories', 'HistoryController@index');
+    Route::post('histories', 'HistoryController@store');
+    Route::get('histories/{history}/file', 'HistoryController@file')->where('history', '[0-9]+');
+});

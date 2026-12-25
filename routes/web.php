@@ -38,3 +38,7 @@ Route::post('jobs/lists', 'JobController@ajaxUpdate')->name('JobController.ajaxU
 Route::get('clientSignals/updates', 'ClientSignalController@updateSignals')->name('clientSignals.updateSignals')->middleware('auth');
 
 Route::resource('clientSignals', 'ClientSignalController')->middleware('auth');
+
+Route::get('histories/{history}/file', 'HistoryController@file')->name('histories.file')->middleware('auth');
+Route::get('histories', 'HistoryController@index')->name('histories.index')->middleware('auth');
+Route::get('histories/{history}', 'HistoryController@show')->name('histories.show')->middleware('auth');

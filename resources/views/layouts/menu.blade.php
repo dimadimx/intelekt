@@ -14,4 +14,7 @@
 <li class="{{ Request::is('clientSignals*') ? 'active' : '' }}">
     <a href="{{ route('clientSignals.index') }}"><i class="fa fa-edit"></i><span>Client Signals</span></a>
 </li>
+<li class="{{ Request::is('histories*') ? 'active' : '' }}">
+    <a href="{{ route('histories.index') }}"><i class="fa fa-phone"></i><span>Call History</span></a>
+</li>
 
