@@ -1,24 +1,30 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\User;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
-$factory->define(User::class, function (Faker $faker) {
+/** @extends Factory<User> */
+class UserFactory extends Factory
+{
+    protected $model = User::class;
 
-    return [
-        'name' => $faker->word,
-        'email' => $faker->word,
-        'email_verified_at' => $faker->date('Y-m-d H:i:s'),
-        'password' => $faker->word,
-        'api_user' => $faker->word,
-        'api_password' => $faker->word,
-        'api_gid' => $faker->randomDigitNotNull,
-        'api_uid' => $faker->randomDigitNotNull,
-        'price' => $faker->randomDigitNotNull,
-        'remember_token' => $faker->word,
-        'created_at' => $faker->date('Y-m-d H:i:s'),
-        'updated_at' => $faker->date('Y-m-d H:i:s')
-    ];
-});
+    public function definition(): array
+    {
+        return [
+            'name' => $this->faker->name(),
+            'email' => $this->faker->unique()->safeEmail(),
+            'email_verified_at' => now(),
+            'password' => Hash::make('password'),
+            'api_user' => $this->faker->userName(),
+            'api_password' => $this->faker->password(),
+            'api_gid' => $this->faker->randomNumber(),
+            'api_uid' => $this->faker->randomNumber(),
+            'price' => $this->faker->randomFloat(2, 0, 100),
+            'remember_token' => Str::random(10),
+        ];
+    }
+}

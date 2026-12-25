@@ -1,17 +1,21 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\Models\ClientSignal;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(ClientSignal::class, function (Faker $faker) {
+/** @extends Factory<ClientSignal> */
+class ClientSignalFactory extends Factory
+{
+    protected $model = ClientSignal::class;
 
-    return [
-        'client_id' => $faker->word,
-        'date' => $faker->date('Y-m-d H:i:s'),
-        'value' => $faker->word,
-        'created_at' => $faker->date('Y-m-d H:i:s'),
-        'updated_at' => $faker->date('Y-m-d H:i:s')
-    ];
-});
+    public function definition(): array
+    {
+        return [
+            'client_id' => 1,
+            'date' => $this->faker->dateTime(),
+            'value' => $this->faker->randomFloat(2, 0, 100),
+        ];
+    }
+}

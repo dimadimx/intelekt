@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\MadelineProto;
 use danog\MadelineProto\API;
 use Illuminate\Console\Command;
 
@@ -43,51 +44,34 @@ class Telegram extends Command
      */
     public function handle()
     {
-        // Если файл с сессией уже существует, использовать его
-        if(file_exists( storage_path($this->cookieFile) ) ) {
-            $madeline = new API( storage_path($this->cookieFile) );
-            // Запросить код с помощью консоли
-//            $code = 35973;//readline('Enter the code you received: ');
-//            $madeline->complete_phone_login($code);
-        } else {
-            // Иначе создать новую сессию
-            $madeline = new API(storage_path($this->cookieFile), [
-                'app_info' => [
-                    'api_id' => 999552,
-                    'api_hash' => 'f4693905c15b2868f6682e9df5a13cf9',
-                ]
-            ]);
+        $session = storage_path($this->cookieFile);
+        $hasSession = file_exists($session);
 
-            // Задать имя сессии
-            $madeline->session = storage_path($this->cookieFile);
+        return MadelineProto::run($session, !$hasSession, function (API $madeline) use ($hasSession) {
+            if (!$hasSession) {
+                $madeline->serialize();
 
-            // Принудительно сохранить сессию
-            $madeline->serialize();
+                MadelineProto::await($madeline->phoneLogin('+380509853357'));
+                $code = readline('Enter the code you received: ');
+                MadelineProto::await($madeline->completePhoneLogin($code));
+            }
 
-            // Начать авторизацию по номеру мобильного телефона
-            $madeline->phone_login( '+380509853357' );
-            // Запросить код с помощью консоли
-            $code = readline('Enter the code you received: ');
-            $madeline->complete_phone_login($code);
-        }
+            $settings = array(
+                'peer' => "@IntelektWorkBot", //название_канала, должно начинаться с @, например @breakingmash
+                'offset_id' => 0,
+                'offset_date' => 0,
+                'add_offset' => 0,
+                'limit' => 10, //Количество постов, которые вернет клиент
+                'max_id' => 0, //Максимальный id поста
+                'min_id' => 0, //Минимальный id поста - использую для пагинации, при  0 возвращаются последние посты.
+                //'hash' => []
+            );
 
-        $settings = array(
-            'peer' => "@IntelektWorkBot", //название_канала, должно начинаться с @, например @breakingmash
-            'offset_id' => 0,
-            'offset_date' => 0,
-            'add_offset' => 0,
-            'limit' => 10, //Количество постов, которые вернет клиент
-            'max_id' => 0, //Максимальный id поста
-            'min_id' => 0, //Минимальный id поста - использую для пагинации, при  0 возвращаются последние посты.
-            //'hash' => []
-        );
+            $data = MadelineProto::await($madeline->messages->getHistory($settings));
 
-        $data = $madeline->messages->getHistory($settings);
+            print_r($data);
 
-        echo '<pre>';
-        print_r($data);
-        echo '</pre>';
-
-        return null;
+            return null;
+        });
     }
 }

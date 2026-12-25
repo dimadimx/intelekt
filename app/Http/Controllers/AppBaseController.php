@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use InfyOm\Generator\Utils\ResponseUtil;
+use App\Support\ResponseUtil;
 use Response;
 
 /**

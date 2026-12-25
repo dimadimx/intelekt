@@ -1,23 +1,26 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\Models\Client;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Client::class, function (Faker $faker) {
+/** @extends Factory<Client> */
+class ClientFactory extends Factory
+{
+    protected $model = Client::class;
 
-    return [
-        'user_id' => $faker->word,
-        'api_uid' => $faker->randomDigitNotNull,
-        'api_gid' => $faker->randomDigitNotNull,
-        'api_belong_uid' => $faker->randomDigitNotNull,
-        'login' => $faker->word,
-        'phone' => $faker->word,
-        'registration' => $faker->date('Y-m-d H:i:s'),
-        'warning' => $faker->word,
-        'created_at' => $faker->date('Y-m-d H:i:s'),
-        'updated_at' => $faker->date('Y-m-d H:i:s'),
-        'deleted_at' => $faker->date('Y-m-d H:i:s')
-    ];
-});
+    public function definition(): array
+    {
+        return [
+            'user_id' => 1,
+            'api_uid' => $this->faker->randomNumber(),
+            'api_gid' => $this->faker->randomNumber(),
+            'api_belong_uid' => $this->faker->randomNumber(),
+            'login' => $this->faker->userName(),
+            'phone' => $this->faker->phoneNumber(),
+            'registration' => $this->faker->dateTime(),
+            'warning' => false,
+        ];
+    }
+}
