@@ -19,6 +19,9 @@ class HistoryDataTable extends DataTable
             ->editColumn('phone', function (History $history) {
                 return Phone::format($history->phone);
             })
+            ->editColumn('type', function (History $history) {
+                return $history->type;
+            })
             ->editColumn('date', function (History $history) {
                 return optional($history->date)->format('d-m-Y H:i:s');
             })
@@ -89,6 +92,7 @@ class HistoryDataTable extends DataTable
         return [
             'id',
             'phone' => ['title' => 'Phone'],
+            'type' => ['title' => 'Type'],
             'date' => ['title' => 'Date'],
             'rings' => ['title' => 'Rings'],
             'duration' => ['title' => 'Duration'],

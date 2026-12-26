@@ -57,10 +57,11 @@ class StoreHistoryRequest extends FormRequest
                 'required',
                 function ($attribute, $value, $fail) {
                     if (Phone::normalize($value) === null) {
-                        $fail('Phone must be a Ukrainian number, stored as 380XXXXXXXXX.');
+                        $fail('Phone must be a valid phone number.');
                     }
                 },
             ],
+            'type' => 'nullable|string|max:32',
             'date' => 'nullable|date',
             'rings' => 'nullable|integer|min:0',
             'duration' => 'nullable|integer|min:0',
