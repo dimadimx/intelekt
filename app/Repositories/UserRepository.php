@@ -44,4 +44,20 @@ class UserRepository extends BaseRepository
     {
         return User::class;
     }
+
+    public function findByEmail($email)
+    {
+        return $this->model->newQuery()
+            ->where('email', $email)
+            ->first();
+    }
+
+    public function updateApiToken(User $user, $token)
+    {
+        $user->forceFill([
+            'api_token' => $token,
+        ])->save();
+
+        return $user;
+    }
 }

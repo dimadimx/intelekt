@@ -16,6 +16,7 @@ class History extends Model
     public $fillable = [
         'user_id',
         'phone',
+        'type',
         'date',
         'rings',
         'duration',
@@ -30,6 +31,7 @@ class History extends Model
         'id' => 'integer',
         'user_id' => 'integer',
         'phone' => 'string',
+        'type' => 'string',
         'date' => 'datetime',
         'rings' => 'integer',
         'duration' => 'integer',
@@ -42,6 +44,7 @@ class History extends Model
 
     public static $rules = [
         'phone' => 'required',
+        'type' => 'nullable|string|max:32',
         'rings' => 'required|integer|min:0',
         'duration' => 'required|integer|min:0',
         'coordinates' => 'required',

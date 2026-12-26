@@ -4,6 +4,11 @@
 </div>
 
 <div class="form-group">
+    {!! Form::label('type', 'Type:') !!}
+    <p>{{ $history->type }}</p>
+</div>
+
+<div class="form-group">
     {!! Form::label('date', 'Date:') !!}
     <p>{{ optional($history->date)->format('d-m-Y H:i:s') }}</p>
 </div>
